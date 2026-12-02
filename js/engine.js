@@ -77,8 +77,8 @@ export function cardName(card) {
 export function canStackOn(card, targetCol, stackLen) {
   const top = topCard(targetCol);
   if (!top) {
-    // Coluna vazia só aceita um Rei sozinho
-    return stackLen === 1 && card.rank === 13;
+    // Coluna vazia aceita qualquer sequência válida iniciada por um Rei
+    return card.rank === 13;
   }
   return (
     top.rank - 1 === card.rank &&
