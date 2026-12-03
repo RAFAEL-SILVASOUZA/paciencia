@@ -1,16 +1,16 @@
 // Service Worker — Paciência de Cartas (cache-first, offline)
-const CACHE = 'paciencia-v25';
+const CACHE = 'paciencia-v26';
 
 const ASSETS = [
   './',
   './index.html',
-  './css/styles.css',
-  './js/app.js',
-  './js/engine.js',
-  './js/sfx.js',
-  './js/stats.js',
-  './js/winfx.js',
-  './js/icons.js',
+  './css/styles.css?v=26',
+  './js/app.js?v=26',
+  './js/engine.js?v=26',
+  './js/sfx.js?v=26',
+  './js/stats.js?v=26',
+  './js/winfx.js?v=26',
+  './js/icons.js?v=26',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -20,7 +20,7 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE).then((cache) => cache.addAll(ASSETS.map((asset) => new Request(asset, { cache: 'reload' }))))
   );
   self.skipWaiting();
 });

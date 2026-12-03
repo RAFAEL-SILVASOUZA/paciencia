@@ -12,11 +12,11 @@ import {
   SUIT_GLYPH,
   SUIT_COLOR,
   SUIT_NAME,
-} from './engine.js?v=25';
-import { sfx, isSoundEnabled, setSoundEnabled } from './sfx.js?v=25';
-import { recordGame, loadStats, formatTimeMs } from './stats.js?v=25';
-import { startCascade } from './winfx.js?v=25';
-import { icon } from './icons.js?v=25';
+} from './engine.js?v=26';
+import { sfx, isSoundEnabled, setSoundEnabled } from './sfx.js?v=26';
+import { recordGame, loadStats, formatTimeMs } from './stats.js?v=26';
+import { startCascade } from './winfx.js?v=26';
+import { icon } from './icons.js?v=26';
 
 const MAX_EXPORTS = 10;
 let busy = false; // bloqueia entradas durante a cascata automática
@@ -786,7 +786,7 @@ function onTableauEmptyClick(col) {
     doMove(moves[0]);
     return;
   }
-  toast('Coluna vazia só aceita um Rei sozinho');
+  toast('Coluna vazia aceita um Rei ou uma sequência iniciada por um Rei');
 }
 
 function onWasteClick() {
