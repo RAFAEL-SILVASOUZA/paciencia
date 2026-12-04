@@ -1,16 +1,16 @@
 // Service Worker — Paciência de Cartas (cache-first, offline)
-const CACHE = 'paciencia-v26';
+const CACHE = 'paciencia-v27';
 
 const ASSETS = [
   './',
   './index.html',
-  './css/styles.css?v=26',
-  './js/app.js?v=26',
-  './js/engine.js?v=26',
-  './js/sfx.js?v=26',
-  './js/stats.js?v=26',
-  './js/winfx.js?v=26',
-  './js/icons.js?v=26',
+  './css/styles.css?v=27',
+  './js/app.js?v=27',
+  './js/engine.js?v=27',
+  './js/sfx.js?v=27',
+  './js/stats.js?v=27',
+  './js/winfx.js?v=27',
+  './js/icons.js?v=27',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',

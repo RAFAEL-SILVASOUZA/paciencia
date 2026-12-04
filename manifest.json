@@ -1,7 +1,7 @@
 {
   "name": "Paciência de Cartas",
   "short_name": "Paciência",
-  "description": "Jogo da paciência de cartas — PWA mobile-first. Ajuda inteligente e voltar jogadas, 3 usos por partida.",
+  "description": "Jogo da paciência de cartas — PWA mobile-first. Ajuda inteligente e voltar jogadas, 10 usos por partida.",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",

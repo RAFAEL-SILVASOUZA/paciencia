@@ -12,11 +12,11 @@ import {
   SUIT_GLYPH,
   SUIT_COLOR,
   SUIT_NAME,
-} from './engine.js?v=26';
-import { sfx, isSoundEnabled, setSoundEnabled } from './sfx.js?v=26';
-import { recordGame, loadStats, formatTimeMs } from './stats.js?v=26';
-import { startCascade } from './winfx.js?v=26';
-import { icon } from './icons.js?v=26';
+} from './engine.js?v=27';
+import { sfx, isSoundEnabled, setSoundEnabled } from './sfx.js?v=27';
+import { recordGame, loadStats, saveStats, formatTimeMs } from './stats.js?v=27';
+import { startCascade } from './winfx.js?v=27';
+import { icon } from './icons.js?v=27';
 
 const MAX_EXPORTS = 10;
 let busy = false; // bloqueia entradas durante a cascata automática
@@ -45,6 +45,7 @@ let elapsedMs = 0;
 let endKind = 'dead'; // 'win' | 'dead' | 'stuck'
 let neutralStreak = 0; // compras/reembaralhos/puxadas seguidas sem progresso
 let lastPull = null; // última carta puxada da base: { id, col, from }
+let statsSnapshot = null; // estatísticas antes do fim de jogo — voltam atrás se o jogador desfazer o fim
 let hintTimer = null;
 let toastTimer = null;
 let confirmNewTimer = null;
@@ -561,10 +562,22 @@ function doUndo() {
     return;
   }
   const snap = undoStack.pop();
+  const wasFinished = finished;
   state = snap;
   usedUndo++;
   finished = false;
   won = false;
+  if (wasFinished) {
+    // Desfazer o fim de jogo: o cronômetro retoma de onde parou (o tempo
+    // "encerrado" não conta) e a estatística da partida é desfeita — ela só
+    // será registrada de novo quando a partida terminar de verdade.
+    startedAt = Date.now() - elapsedMs;
+    if (statsSnapshot) {
+      saveStats(statsSnapshot);
+      statsSnapshot = null;
+      updateWinChip();
+    }
+  }
   neutralStreak = 0;
   lastPull = null;
   overlayEl.classList.remove('show');
@@ -598,6 +611,7 @@ function endGame(s) {
   endKind = won ? 'win' : 'dead';
   elapsedMs = Date.now() - startedAt;
   renderStatusLine();
+  statsSnapshot = loadStats(); // para reverter a contagem se o jogador desfazer o fim de jogo
   const stats = recordGame({ won, moves: state.moves, ms: elapsedMs });
   updateWinChip(stats);
   if (won) {
@@ -618,6 +632,7 @@ function endStuck() {
   endKind = 'stuck';
   elapsedMs = Date.now() - startedAt;
   renderStatusLine();
+  statsSnapshot = loadStats(); // para reverter a contagem se o jogador desfazer o fim de jogo
   const stats = recordGame({ won: false, moves: state.moves, ms: elapsedMs });
   updateWinChip(stats);
   sfx.over();
@@ -695,6 +710,7 @@ function doNewGame() {
   busy = false;
   neutralStreak = 0;
   lastPull = null;
+  statsSnapshot = null;
   endKind = 'dead';
   state = newGame();
   undoStack = [];
@@ -919,6 +935,7 @@ function init() {
         endKind = 'dead';
         neutralStreak = 0;
         lastPull = null;
+        statsSnapshot = null;
         moveGeneration++;
         busy = false;
         hideOverlay();

@@ -84,6 +84,37 @@ test('legalMoves de uma coluna vazia não aceita carta que não seja Rei', () =>
   assert.ok(!moves.some((m) => m.type === 'tableau' && m.from === 'tableau' && m.fromCol === 0 && m.to === 1));
 });
 
+test('coluna vazia aceita sequência de Rei (não só o Rei sozinho)', () => {
+  const s = baseState();
+  // K♠ Q♥ J♠ — sequência válida (descendente, cores alternadas) iniciada por Rei
+  s.tableau[0] = [card(0, 13), card(1, 12), card(0, 11)];
+  const moves = legalMoves(s);
+  assert.ok(
+    moves.some((m) => m.type === 'tableau' && m.fromCol === 0 && m.fromIdx === 0 && m.to === 1),
+    'a sequência K-Q-J deveria poder ir para a coluna vazia B'
+  );
+});
+
+test('coluna vazia não aceita sequência que não comece com Rei', () => {
+  const s = baseState();
+  s.tableau[0] = [card(1, 12), card(0, 11)]; // Q♥ J♠ — sequência válida, mas não é Rei
+  const moves = legalMoves(s);
+  assert.ok(!moves.some((m) => m.type === 'tableau' && m.fromCol === 0 && m.to === 1));
+});
+
+test('applyMove: sequência de Rei vai inteira para coluna vazia e vira a carta escondida', () => {
+  const s = baseState();
+  s.tableau[0] = [card(1, 10, false), card(0, 13), card(1, 12), card(0, 11)]; // 10♥ escondida + K♠ Q♥ J♠
+  const moves = legalMoves(s);
+  const mov = moves.find((m) => m.type === 'tableau' && m.fromCol === 0 && m.fromIdx === 1 && m.to === 1);
+  assert.ok(mov, 'deveria oferecer mover a sequência (a carta escondida nunca é oferecida)');
+  applyMove(s, mov);
+  assert.equal(s.tableau[0].length, 1);
+  assert.equal(s.tableau[0][0].faceUp, true, 'a 10♥ escondida deve virar para cima');
+  assert.equal(s.tableau[1].length, 3);
+  assert.deepEqual(s.tableau[1].map((c) => c.rank), [13, 12, 11]);
+});
+
 test('applyMove: compra cartas uma por uma', () => {
   const s = baseState();
   s.stock = [card(0, 5, false), card(1, 9, false)];
