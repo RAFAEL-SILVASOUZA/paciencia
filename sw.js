@@ -1,5 +1,5 @@
 // Service Worker — Paciência de Cartas (cache-first, offline)
-const CACHE = 'paciencia-v27';
+const CACHE = 'paciencia-v28';
 
 const ASSETS = [
   './',
